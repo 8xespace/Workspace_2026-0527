@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+    image: flask-stock-watch:local
+    ports:
+      - "29292:29292"
+    environment:
+      FLASK_ENV: production
+    restart: unless-stopped
