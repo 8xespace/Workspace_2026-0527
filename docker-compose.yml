@@ -7,4 +7,9 @@ services:
       - "29292:29292"
     environment:
       FLASK_ENV: production
+      AWS_DEFAULT_REGION: ap-east-2
+      AWS_REGION: ap-east-2
+      AWS_S3_BUCKET: ckc101-024
+      AWS_S3_ENDPOINT_URL: https://s3.ap-east-2.amazonaws.com
+      AWS_EC2_METADATA_DISABLED: "true"
     restart: unless-stopped

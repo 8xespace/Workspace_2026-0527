@@ -1,0 +1,8 @@
+services:
+  app:
+    environment:
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+      AWS_SDK_LOAD_CONFIG: "1"
+      AWS_EC2_METADATA_DISABLED: "true"
+    volumes:
+      - ${USERPROFILE}/.aws:/home/appuser/.aws:ro
