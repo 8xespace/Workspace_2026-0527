@@ -40,10 +40,27 @@ class FakeS3Client:
         return f"https://example.test/{Params['Key']}"
 
 
+class FakeStressTestController:
+    def __init__(self):
+        self.active = False
+
+    def status(self):
+        return {"active": self.active, "target_cpu_percent": 80, "workers": 0}
+
+    def start(self):
+        self.active = True
+        return {"active": self.active, "target_cpu_percent": 80, "workers": 1}
+
+    def stop(self):
+        self.active = False
+        return {"active": self.active, "target_cpu_percent": 80, "workers": 0}
+
+
 def app_with_fake_s3():
     app = create_app()
     app.config["TESTING"] = True
     app.config["S3_CLIENT"] = FakeS3Client()
+    app.config["STRESS_TEST_CONTROLLER"] = FakeStressTestController()
     return app
 
 
@@ -55,6 +72,8 @@ def test_index_returns_ok_status():
 
     assert response.status_code == 200
     page = response.get_data(as_text=True)
+    assert "壓力測試" in page
+    assert "解除測試" in page
     assert "預設指定股票" in page
     assert "下午上班的公司" in page
     assert "2330.TW" in page
@@ -97,6 +116,43 @@ def test_health_returns_healthy_status():
 
     assert response.status_code == 200
     assert response.get_json() == {"status": "healthy"}
+
+
+def test_stress_test_status_returns_inactive_state():
+    app = app_with_fake_s3()
+
+    with app.test_client() as client:
+        response = client.get("/api/stress-test/status")
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "active": False,
+        "target_cpu_percent": 80,
+        "workers": 0,
+    }
+
+
+def test_stress_test_start_and_stop_toggle_state():
+    app = app_with_fake_s3()
+
+    with app.test_client() as client:
+        start_response = client.post("/api/stress-test/start")
+        status_response = client.get("/api/stress-test/status")
+        stop_response = client.post("/api/stress-test/stop")
+
+    assert start_response.status_code == 200
+    assert start_response.get_json() == {
+        "active": True,
+        "target_cpu_percent": 80,
+        "workers": 1,
+    }
+    assert status_response.get_json()["active"] is True
+    assert stop_response.status_code == 200
+    assert stop_response.get_json() == {
+        "active": False,
+        "target_cpu_percent": 80,
+        "workers": 0,
+    }
 
 
 def test_photos_page_lists_s3_photos():

@@ -2,6 +2,11 @@
 
 This is a minimal Flask application organized with `src` and `test` folders.
 
+## Version
+
+004 - Added CPU stress-test controls, overlay release flow, stress-test APIs,
+and related tests.
+
 ## Install
 
 ```powershell
